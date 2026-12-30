@@ -21,3 +21,5 @@ jobs:
       uses: gradle/actions/setup-gradle@v6
     - name: Assemble
       run: chmod +x gradlew && ./gradlew :app:assembleRelease --stacktrace
+    - name: Run activation helper check
+      run: ./gradlew :app:testReleaseUnitTest --tests com.licensechain.services.ActivationHelpersTest --stacktrace

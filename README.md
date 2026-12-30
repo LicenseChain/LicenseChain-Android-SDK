@@ -272,6 +272,12 @@ suspend fun getCurrentUser(): User
 // Validate a license
 suspend fun validateLicense(licenseKey: String): License
 
+// Bind this device before verify when the product requires explicit activation
+suspend fun activate(licenseKey: String, hwuid: String? = null, label: String? = null): JsonObject
+
+// Release a device activated by activate(), using its activationToken
+suspend fun deactivate(licenseKey: String, activationToken: String, hwuid: String? = null): JsonObject
+
 // Get user's licenses
 suspend fun getUserLicenses(): List<License>
 

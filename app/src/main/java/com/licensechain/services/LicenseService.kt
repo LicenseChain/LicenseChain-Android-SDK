@@ -212,6 +212,50 @@ class LicenseService(
         }
     }
 
+    /** Bind this device with POST /licenses/activate. Retrying the same key and device returns the same activationToken. */
+    suspend fun activate(licenseKey: String, hwuid: String? = null, label: String? = null): JsonObject = withContext(Dispatchers.IO) {
+        if (licenseKey.isBlank()) {
+            throw ValidationException("license_key cannot be empty")
+        }
+        val request = mutableMapOf("key" to licenseKey, "hwuid" to if (!hwuid.isNullOrBlank()) hwuid.trim() else defaultHwuid())
+        if (!label.isNullOrBlank()) request["label"] = label.trim()
+        postLicenseJson("/licenses/activate", request, "activate")
+    }
+
+    /** Release a device activated by activate(), using its activationToken. */
+    suspend fun deactivate(licenseKey: String, activationToken: String, hwuid: String? = null): JsonObject = withContext(Dispatchers.IO) {
+        if (licenseKey.isBlank()) {
+            throw ValidationException("license_key cannot be empty")
+        }
+        if (activationToken.isBlank()) {
+            throw ValidationException("activation_token cannot be empty")
+        }
+        val request = mutableMapOf("key" to licenseKey, "activationToken" to activationToken)
+        if (!hwuid.isNullOrBlank()) request["hwuid"] = hwuid.trim()
+        postLicenseJson("/licenses/deactivate", request, "deactivate")
+    }
+
+    private fun postLicenseJson(path: String, request: Map<String, String>, action: String): JsonObject {
+        val requestBody = gson.toJson(request).toRequestBody("application/json".toMediaType())
+        val httpRequest = Request.Builder()
+            .url("$apiBase$path")
+            .post(requestBody)
+            .addHeader("Authorization", "Bearer $apiKey")
+            .addHeader("Content-Type", "application/json")
+            .build()
+        try {
+            val response = httpClient.newCall(httpRequest).execute()
+            val responseBody = response.body?.string() ?: ""
+            if (response.isSuccessful) {
+                return gson.fromJson(responseBody, JsonObject::class.java)
+            }
+            throw LicenseChainException("Failed to $action license: $responseBody")
+                .apply { statusCode = response.code }
+        } catch (e: IOException) {
+            throw NetworkException("Network error occurred while trying to $action license", e)
+        }
+    }
+
     suspend fun listUserLicenses(userId: String, page: Int = 1, limit: Int = 10): LicenseListResponse = withContext(Dispatchers.IO) {
         Utils.validateNotEmpty(userId, "userId")
         Utils.validateUuid(userId)

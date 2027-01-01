@@ -17,8 +17,8 @@ android {
     defaultConfig {
         minSdk 21
         targetSdk 35
-        versionCode 3
-        versionName "1.0.3"
+        versionCode 4
+        versionName "1.0.4"
 
         testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
         consumerProguardFiles "consumer-rules.pro"
@@ -65,13 +65,13 @@ dependencies {
 }
 
 group = 'io.github.licensechain'
-version = '1.0.3'
+version = '1.0.4'
 
 mavenPublishing {
     // Central + signing enabled via gradle.properties
     // (mavenCentralPublishing / mavenCentralAutomaticPublishing / signAllPublications)
 
-    coordinates('io.github.licensechain', 'licensechain-android-sdk', '1.0.3')
+    coordinates('io.github.licensechain', 'licensechain-android-sdk', '1.0.4')
 
     pom {
         name = 'LicenseChain Android SDK'
